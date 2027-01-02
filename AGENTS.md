@@ -12,7 +12,7 @@ This work is from 24 and 25 December 2026, written up on 2 January 2027;
 check the [vLLM GLM 5.4 recipe](https://recipes.vllm.ai/zai-org/GLM-5.4)
 for anything newer.
 
-The main requirement is the NVFP4 loader patch — but check which
+The main requirement is the NVFP4 loader patch, but check which
 checkpoint you have first. It is needed by the ModelOpt checkpoints
 (`RadixArk/GLM-5.4-NVFP4`, `trishool-ai/GLM-5.4-Abliterated-NVFP4`), which
 do not load without it. `Inferact/GLM-5.4-NVFP4` on a current official
@@ -25,7 +25,7 @@ DFlash2 is an optional speed choice.
 
 | Item | Required value |
 |---|---|
-| GPUs | 4× NVIDIA B300, tensor parallel 4, one node — the only setup measured |
+| GPUs | 4× NVIDIA B300, tensor parallel 4, one node, the only setup measured |
 | GPU memory | Weights ~435 GiB, ~109 GiB per GPU at tensor parallel 4 |
 | Disk | 470 GB for the model, plus container or build space |
 | CUDA | 13.2 |

@@ -6,7 +6,7 @@ One sentence: what question this experiment answers.
 
 ## Setup
 
-Hardware, versions and flags — only what differs from
+Hardware, versions and flags, only what differs from
 [../../hardware-and-versions.md](../../hardware-and-versions.md) and
 [../../serve/](../../serve/). Every number below must be readable with this
 setup in mind.

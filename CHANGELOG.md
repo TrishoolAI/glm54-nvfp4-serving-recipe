@@ -15,6 +15,12 @@ Documentation only; no code, numbers or commands changed.
   checkpoints.
 - Credit: others hit the same remap bug around the same time, for example
   the glm54-gb10 DGX Spark recipe.
+- README opens with who we are (Trishool) and how to use the same setup
+  through the API; first person plural throughout the repo.
+- Benchmark run time given in UTC.
+- Linked trishool-verify from "Runs on plain GPUs", so the confidential
+  compute setup around the live endpoint can be checked independently.
+- Replaced long dashes with plain punctuation.
 
 ## Unreleased
 

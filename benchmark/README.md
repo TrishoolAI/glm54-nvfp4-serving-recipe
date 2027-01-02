@@ -8,14 +8,14 @@ commands, run on 25 December 2026 against the setup in
 
 [`speed_bench.py`](speed_bench.py) sends one streaming request at a time to
 an OpenAI-compatible `/v1/chat/completions` endpoint, with a pause between
-requests. Everything it sends is synthetic filler generated in the script —
-no real prompts, and no prompt or answer text is ever stored; it records
+requests. Everything it sends is synthetic filler generated in the script.
+It sends no real prompts, and no prompt or answer text is ever stored; it records
 counts and timings only.
 
 It measures, per request:
 
 - **Time to first token (TTFT):** seconds from sending to the first streamed
-  token — reasoning, answer or tool call, whichever comes first.
+  token (reasoning, answer or tool call, whichever comes first).
 - **Output speed:** output tokens ÷ (total time − TTFT), i.e. decode speed
   once tokens start flowing.
 
@@ -26,7 +26,7 @@ Two profiles:
 - `chat`: single prompts in three sizes (about 130, 3,000 and 24,000 input
   tokens, in a fixed 2:2:1 shuffle), 400 output tokens max. A random nonce
   per prompt defeats the prefix cache, so chat numbers are uncached.
-- `agent`: coding-agent sessions — a ~6k-token system prompt, 5 tool
+- `agent`: coding-agent sessions, with a ~6k-token system prompt, 5 tool
   definitions, and a history that grows by a synthetic file read each turn
   (13k–45k tokens by the last turn), 600 output tokens max, one conversation
   id per session so the prefix cache behaves as it would for a real agent.
@@ -60,7 +60,7 @@ To run it against your own server, leave the API key unset and pass
 `--url http://localhost:8000`; the script only needs the OpenAI-compatible
 chat route with streaming usage.
 
-## Results (25 Dec 2026, second run, 13:42–13:59 IST)
+## Results (25 Dec 2026, second run, 08:12 to 08:29 UTC)
 
 | Profile | n | TTFT p50 / p90 / p95 / p99 (ms) | Output tok/s p50 / p90 / p95 / p99 |
 |---|---|---|---|

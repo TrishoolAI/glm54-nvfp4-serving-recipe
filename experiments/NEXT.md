@@ -8,12 +8,12 @@ gets its own dated folder like the others.
 
 **The idea.** Today the engine runs one model split over the four cards
 (tensor parallel 4), and with this model's MLA-style KV cache every card
-holds the same conversation memory — one set of 3.39M tokens, copied four
+holds the same conversation memory, one set of 3.39M tokens, copied four
 times. The alternative layout runs four workers, one per card, with the
 experts shared across cards (`--data-parallel-size 4
 --enable-expert-parallel --api-server-count 1`): each card then holds its
 *own* conversations, so the node holds roughly 9M tokens of KV instead of
-3.39M (arithmetic, not measured) — about 139 long coding-agent sessions
+3.39M (arithmetic, not measured), about 139 long coding-agent sessions
 instead of ~52.
 
 **The catch.** vLLM sends each new request to the least busy worker and

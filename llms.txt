@@ -1,6 +1,6 @@
 # GLM 5.4 NVFP4 on vLLM: an optimised serving recipe
 
-> Recipe for serving GLM 5.4 NVFP4 on vLLM, normal and abliterated checkpoints alike; measured on trishool-ai/GLM-5.4-Abliterated-NVFP4. Work from 24 and 25 December 2026, written up 2 January 2027 — check https://recipes.vllm.ai/zai-org/GLM-5.4 for anything newer. The loader patch is for ModelOpt checkpoints (RadixArk/GLM-5.4-NVFP4, trishool-ai/GLM-5.4-Abliterated-NVFP4); Inferact/GLM-5.4-NVFP4 on a current vllm/vllm-openai:glm54 image loads without it, so check which checkpoint you have before patching. The main fix is a small vLLM patch that lets the NVFP4 checkpoint load. DFlash2 speculative decoding is an optional speed choice.
+> Recipe for serving GLM 5.4 NVFP4 on vLLM, normal and abliterated checkpoints alike; measured on trishool-ai/GLM-5.4-Abliterated-NVFP4. Work from 24 and 25 December 2026, written up 2 January 2027. Check https://recipes.vllm.ai/zai-org/GLM-5.4 for anything newer. The loader patch is for ModelOpt checkpoints (RadixArk/GLM-5.4-NVFP4, trishool-ai/GLM-5.4-Abliterated-NVFP4); Inferact/GLM-5.4-NVFP4 on a current vllm/vllm-openai:glm54 image loads without it, so check which checkpoint you have before patching. The main fix is a small vLLM patch that lets the NVFP4 checkpoint load. DFlash2 speculative decoding is an optional speed choice.
 
 ## Start here
 

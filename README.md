@@ -1,12 +1,16 @@
 # GLM 5.4 NVFP4 on vLLM: an optimised serving recipe
 
-This repo is a reproducible recipe for serving GLM 5.4 NVFP4 on vLLM —
+This is how Trishool (https://trishool.ai) serves GLM 5.4 NVFP4 in
+production, on four NVIDIA B300s with vLLM. Run it yourself with the
+steps below, or use the same setup through our API.
+
+This repo is a reproducible recipe for serving GLM 5.4 NVFP4 on vLLM,
 the normal and the abliterated checkpoint alike. The main thing it
 documents is getting this NVFP4 format to load at all: what broke, the
-small vLLM patch that fixed it, and how I measured the result. DFlash2
+small vLLM patch that fixed it, and how we measured the result. DFlash2
 speculative decoding is a separate speed choice, covered further down.
 
-I did this work on 24 and 25 December 2026 and wrote it up on
+We did this work on 24 and 25 December 2026 and wrote it up on
 2 January 2027, so check the
 [vLLM GLM 5.4 recipe](https://recipes.vllm.ai/zai-org/GLM-5.4) for
 anything newer.
@@ -35,7 +39,7 @@ vLLM glm54 build, 4× B300:
    kernel autotune, CUDA graphs), longer than the default ready timeouts.
    Fix: raise the timeouts, as [serve/README.md](serve/README.md) shows.
 
-The copy I serve and measured is
+The copy we serve and measured is
 [`trishool-ai/GLM-5.4-Abliterated-NVFP4`](https://huggingface.co/trishool-ai/GLM-5.4-Abliterated-NVFP4).
 The same steps serve
 [RadixArk/GLM-5.4-NVFP4](https://huggingface.co/RadixArk/GLM-5.4-NVFP4),
@@ -48,7 +52,7 @@ bundled `draft/`, point the speculative config at
 Point 1 above is the short version. Which checkpoints it applies to:
 
 - The patch is for ModelOpt NVFP4 checkpoints that list their quantised
-  modules by real layer number —
+  modules by real layer number:
   [RadixArk/GLM-5.4-NVFP4](https://huggingface.co/RadixArk/GLM-5.4-NVFP4)
   and
   [trishool-ai/GLM-5.4-Abliterated-NVFP4](https://huggingface.co/trishool-ai/GLM-5.4-Abliterated-NVFP4)
@@ -68,11 +72,11 @@ else, and it stops with an error if the spot it edits in vLLM has moved,
 so a vLLM upgrade can't silently mis-patch.
 
 As of 2 January 2027 there is no stable vLLM release with GLM 5.4 support,
-and I have not confirmed whether the newest `glm54` image fixes the
+and we have not confirmed whether the newest `glm54` image fixes the
 quantisation remap for ModelOpt checkpoints. On a newer image, try loading
 without the patch first.
 
-I was not the first to hit this. Others ran into the same remap bug around
+We were not the first to hit this. Others ran into the same remap bug around
 the same time, for example on DGX Spark: the
 [glm54-gb10 recipe](https://github.com/TheNetEagle/glm54-gb10) describes
 the same coda layer renumbering (54 to 77 become 82 to 105).
@@ -85,15 +89,15 @@ needed to load the model. Both patches are explained in
 
 This repo is for anyone with a multi-GPU node who wants to run this model
 themselves: the exact versions, the launch command with every flag
-explained, the two vLLM patches, the benchmark I used, and the problems I
-hit with their fixes. I keep adding experiments as I try new settings.
+explained, the two vLLM patches, the benchmark we used, and the problems we
+hit with their fixes. We keep adding experiments as we try new settings.
 
 If you would rather not run a 470 GB model yourself, the same model is served
 at [trishool.ai](https://trishool.ai).
 
 ## Results
 
-My own measurements, 25 December 2026, on the serving setup in this repo
+Our own measurements, 25 December 2026, on the serving setup in this repo
 (4× NVIDIA B300, tensor parallel 4, vLLM with the NVFP4 patch applied,
 DFlash2 speculative decoding). These requests went to the live endpoint
 through the public API, so network time is included.
@@ -122,12 +126,15 @@ Full percentiles, the script and the commands are in [benchmark/](benchmark/).
 Every step in this repo (the patches, the launch command and the benchmark)
 runs on plain GPUs. Separately, the live endpoint at
 [trishool.ai](https://trishool.ai) runs this same setup inside confidential
-compute, as an extra privacy layer around the engine. The recipe is
-independent of it: nothing in this repo changes with it on or off.
+compute, as an extra privacy layer around the engine. You can check that
+setup yourself with
+[trishool-verify](https://github.com/TrishoolAI/trishool-verify). The
+recipe is independent of it: nothing in this repo changes with it on or
+off.
 
 ## Quick start
 
-1. Get a vLLM build with GLM 5.4 (`glm_loop`) support. I used a nightly from
+1. Get a vLLM build with GLM 5.4 (`glm_loop`) support. We used a nightly from
    the GLM 5.4 vLLM pull request; see
    [hardware-and-versions.md](hardware-and-versions.md).
 2. Apply the patches in [patches/](patches/). The NVFP4 loader patch is
@@ -170,7 +177,7 @@ DFlash2 needed no code patch on this vLLM build. It needed two keys in
 `"kv_cache_dtype":"auto"`. Without them the DFlash2 draft inherits the main
 model's attention backend and KV format and start-up fails.
 
-In my 24 December tests, DFlash2 and MTP were about even for a single user.
+In our 24 December tests, DFlash2 and MTP were about even for a single user.
 With 8 to 32 users at once, DFlash2 gave 9–17% more total throughput. At 32 users, vLLM with DFlash2 reached 2,344 tok/s in total at the
 production 327,680 context (2,403 to 2,404 tok/s in the runs at 131,072
 context). Details are
@@ -186,7 +193,7 @@ in [the DFlash2 vs MTP vs SGLang experiment](experiments/2026-12-24-dflash2-vs-m
   environment variables.
 - [benchmark/](benchmark/): the benchmark script, the exact commands, the
   prompt set and the results.
-- [best-practices.md](best-practices.md): what I learned serving this
+- [best-practices.md](best-practices.md): what we learned serving this
   model, written as "do this, or this happens".
 - [experiments/](experiments/): one dated folder per experiment, each with a
   goal, a setup, one clear result number and the commands.
@@ -197,7 +204,7 @@ in [the DFlash2 vs MTP vs SGLang experiment](experiments/2026-12-24-dflash2-vs-m
 
 ## Credits
 
-I put this serving setup together; I did not build the pieces:
+We put this serving setup together; we did not build the pieces:
 
 - **Z.ai** made the base model, [GLM-5.4](https://huggingface.co/zai-org/GLM-5.4).
 - **RadixArk** made the NVFP4 quantisation,
@@ -207,8 +214,8 @@ I put this serving setup together; I did not build the pieces:
   [OpenUncensored/GLM-5.4-Uncensored](https://huggingface.co/OpenUncensored/GLM-5.4-Uncensored).
 - **Inferact** made the DFlash2 draft model,
   [Inferact/GLM-5.4-DFlash2](https://huggingface.co/Inferact/GLM-5.4-DFlash2).
-  I did not build DFlash2. Getting it running was configuration work, not
-  a code change: vLLM's DFlash2 support worked once I set the right
+  We did not build DFlash2. Getting it running was configuration work, not
+  a code change: vLLM's DFlash2 support worked once we set the right
   `--speculative-config` options (see [serve/](serve/)). The patches in
   [patches/](patches/) fix separate issues (NVFP4 model loading and the
   reasoning parser), not DFlash2.

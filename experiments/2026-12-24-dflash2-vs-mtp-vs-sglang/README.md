@@ -20,12 +20,12 @@ users with mixed short and long requests, 10% of them ~30k-token inputs.
 Agent test: 16 sessions × 4 turns over a ~6k-token shared prompt.
 
 SGLang ran its GLM-5.4 nightly with its built-in MTP layer (EAGLE, 5
-steps); the DFlash2 draft did not load on SGLang (`Unrecognized model` —
+steps); the DFlash2 draft did not load on SGLang (`Unrecognized model`:
 the draft's config has no `model_type` SGLang knows).
 
 ## Result
 
-**vLLM + DFlash2 was fastest under load, and I shipped it.**
+**vLLM + DFlash2 was fastest under load, and we shipped it.**
 
 | Setup | 1 user tok/s | 8 users total | 32 users total | Soak: requests in 20 min | Agent first token, turn 1 |
 |---|---|---|---|---|---|
@@ -43,7 +43,7 @@ than SGLang, in the same 20-minute soak, with zero errors everywhere.**
   faster for a single user.
 - SGLang tied vLLM on short bursts, then fell behind on sustained mixed
   load, started agents 2.8× slower, took over 45 minutes to cold-start
-  (stopped by my own time limit), and returned HTTP 400 when prompt +
+  (stopped by our own time limit), and returned HTTP 400 when prompt +
   `max_tokens` exceeded the context window (vLLM caps the output instead).
 - There is **no no-speculation GLM-5.4 baseline** in this experiment: the
   planned plain-decoding run was dropped from the test window. So "DFlash2
